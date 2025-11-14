@@ -32,6 +32,4 @@ contextBridge.exposeInMainWorld("backend", {
   deleteCombo: (id) => api(`/combos/${id}`, "DELETE"),
 
   getDisponiveis: () => api("/disponiveis"),
-  addDisponiveis: (data) => api("/disponiveis", "POST", data),
-
 });
