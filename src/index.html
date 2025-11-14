@@ -3,13 +3,17 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles/output.css">
     <title>Meu App Electron</title>
   </head>
   <body>
     <main>
-      <div id="Div-todos-produtos"></div>
+      <section class="mb-12" data-section="destaques"><h2 class="title-font text-2xl font-bold mb-6">Os salgados mais pedidos da vovó Lulu</h2>
+        <div id="Div-todos-produtos" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"></div>
+
       <div id="Div-todos-combos"></div>
       <div id="Div-todos-bebidas"></div>
+      </section>
     </main>
     <script src="app.js"></script>
   </body>
