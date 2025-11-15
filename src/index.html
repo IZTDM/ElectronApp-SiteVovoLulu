@@ -1,57 +1,201 @@
 <!DOCTYPE html>
 <html lang="pt-br">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./styles/output.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./styles/output.css" />
     <title>Meu App Electron</title>
   </head>
   <body>
     <main>
-      <section class="mb-12" data-section="destaques"><h2 class="title-font text-2xl font-bold mb-6">Os salgados mais pedidos da vovó Lulu</h2>
-        <div id="Div-todos-produtos" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"></div>
+      <section class="mb-12" data-section="destaques">
+        <h2 class="title-font text-2xl font-bold mb-6">
+          Os salgados mais pedidos da vovó Lulu
+        </h2>
+        <div
+          id="Div-todos-produtos"
+          class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"
+        ></div>
 
-      <div id="Div-todos-combos" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"></div>
-      <div id="Div-todos-bebidas"></div>
-      <div id="modal-editar" class="fixed inset-0 z-[80] hidden">
-        
-        <div class="relative z-[81] flex items-center justify-center min-h-screen">
-          <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
-            <h2 class="text-xl font-bold mb-4">Editar item  <button id="fechar-edit" aria-label="Fechar">fechar-modal</button></h2>
-            
-          
+        <div
+          id="Div-todos-combos"
+          class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"
+        ></div>
+        <div id="Div-todos-bebidas"></div>
 
-      <form id="form-editar" class="space-y-3">
-        <input type="hidden" id="edit-id">
+        <!-- Modal para editar os Produtos -->
+        <div id="modal-editar" class="fixed inset-0 z-[80] hidden">
+          <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+          <div
+            class="relative z-[81] flex items-center justify-center min-h-screen"
+          >
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+              <h2 class="text-xl font-bold mb-4">
+                Editar item
+                <button id="fechar-edit" aria-label="Fechar">
+                  fechar-modal
+                </button>
+              </h2>
 
-        <label title="Name">Nome</label>
-        <input title="Name" class="w-full border p-2 rounded" id="edit-nome">
+              <form id="form-editar" class="space-y-3">
+                <input type="hidden" id="edit-id" />
 
-        <label title="Desc">Descrição</label>
-        <textarea title="Desc" class="w-full border p-2 rounded" id="edit-desc"></textarea>
+                <label title="Name">Nome</label>
+                <input
+                  title="Name"
+                  class="w-full border p-2 rounded"
+                  id="edit-nome"
+                />
 
-        <label title="Preco">Preço</label>
-        <input title="Preco" type="number" class="w-full border p-2 rounded" id="edit-preco">
+                <label title="Tipo">Tipo</label>
+                <input
+                  title="Tipo"
+                  class="w-full border p-2 rounded"
+                  id="edit-tipo"
+                />
 
-        <label title="url">Imagem (url)</label>
-        <input title="url" class="w-full border p-2 rounded" id="edit-img">
+                <label title="Desc">Descrição</label>
+                <textarea
+                  title="Desc"
+                  class="w-full border p-2 rounded"
+                  id="edit-desc"
+                ></textarea>
 
-        
-        <label>Disponibilidade</label>
-<select class="w-full border p-2 rounded" id="edit-disponibilidade">
-  <option value="true">Disponível</option>
-  <option value="false">Indisponível</option>
-</select>
+                <label title="Preco">Preço</label>
+                <input
+                  title="Preco"
+                  type="number"
+                  class="w-full border p-2 rounded"
+                  id="edit-preco"
+                />
 
+                <label title="url">Imagem (url)</label>
+                <input
+                  title="url"
+                  class="w-full border p-2 rounded"
+                  id="edit-img"
+                />
 
-        <button class="w-full bg-green-600 text-white py-2 rounded font-bold" id="salvar-edit">
-          Salvar alterações
-        </button>
-      </form>
-    </div>
-  </div>
-</div>
+                <label>Disponibilidade</label>
+                <select
+                  class="w-full border p-2 rounded"
+                  id="edit-disponibilidade"
+                >
+                  <option value="true">Disponível</option>
+                  <option value="false">Indisponível</option>
+                </select>
 
+                <button
+                  class="w-full bg-green-600 text-white py-2 rounded font-bold"
+                  id="salvar-edit"
+                >
+                  Salvar alterações
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal para editar os combos -->
+        <div id="modal-editar-combo" class="fixed inset-0 z-[90] hidden">
+          <div
+            class="absolute inset-0 bg-black bg-opacity-50"
+            data-overlay="modal-editar-combo"
+          ></div>
+
+          <div
+            class="relative z-[91] flex items-start justify-center min-h-screen p-4"
+          >
+            <div
+              class="bg-white w-full max-w-lg p-6 rounded-2xl shadow-xl relative  max-h-[90vh] overflow-y-auto"
+            >
+              <button
+                class="absolute top-3 right-3 text-gray-600 hover:text-gray-800"
+                id="close-modal-editar-combo"
+              >
+                ✕
+              </button>
+
+              <h2 class="text-2xl font-bold mb-3">Editar Combo</h2>
+
+              <form id="form-editar-combo" class="space-y-4">
+                <input type="hidden" id="editc-id" />
+
+                <div>
+                  <label>Nome</label>
+                  <input id="editc-nome" class="w-full border p-2 rounded" />
+                </div>
+
+                <div>
+                  <label>Descrição</label>
+                  <textarea
+                    id="editc-desc"
+                    class="w-full border p-2 rounded"
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label>Preço</label>
+                  <input
+                    id="editc-preco"
+                    type="number"
+                    step="0.01"
+                    class="w-full border p-2 rounded"
+                  />
+                </div>
+
+                <div>
+                  <label>Imagem (URL)</label>
+                  <input id="editc-img" class="w-full border p-2 rounded" />
+                </div>
+
+                <div>
+                  <label>Quantidade Máxima</label>
+                  <input
+                    id="editc-qtd"
+                    type="number"
+                    class="w-full border p-2 rounded"
+                  />
+                </div>
+
+                <div>
+                  <label>Multiplicador</label>
+                  <input
+                    id="editc-mult"
+                    type="number"
+                    class="w-full border p-2 rounded"
+                  />
+                </div>
+
+                <div>
+                  <label>Recheios (separe por vírgula)</label>
+                  <input
+                    id="editc-recheios"
+                    class="w-full border p-2 rounded"
+                  />
+                </div>
+
+                <div>
+                  <label>Disponibilidade</label>
+                  <select
+                    id="editc-disponibilidade"
+                    class="w-full border p-2 rounded"
+                  >
+                    <option value="true">Disponível</option>
+                    <option value="false">Indisponível</option>
+                  </select>
+                </div>
+
+                <button
+                  id="salvar-edit-combo"
+                  class="w-full mt-2 bg-green-700 text-white py-3 rounded-full font-semibold hover:bg-green-800 transition"
+                >
+                  Salvar alterações
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
     <script src="app.js"></script>

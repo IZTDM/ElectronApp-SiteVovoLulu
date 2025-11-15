@@ -74,35 +74,85 @@ document.addEventListener("DOMContentLoaded", async () => {
     modal.dataset.prodId = produto.id;
 
     modal.innerHTML = `
-<div class="absolute inset-0 bg-black bg-opacity-50" data-overlay="${comboId}"></div>
-<div class="relative z-[61] flex items-start justify-center min-h-screen p-4">
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 relative">
-    <button aria-label="Fechar" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700" id="close-${comboId}">
-      <i class="fas fa-times text-2xl"></i>
-    </button>
-    <h2 class="title-font text-2xl font-bold mb-1">Monte seu Combo (${produto.qtd_max} unidades)</h2>
-    <p class="text-sm text-gray-600 mb-4">
-      Adicione de 5 em 5 por sabor. 
-      <span class="font-semibold" id="${comboId}-counter">Selecionados: 0/${produto.qtd_max}</span>
-    </p>
-    <form class="space-y-3" id="${comboId}-form" data-step="${produto.multiplicador}">
-      ${produto.recheios.map(flavor => `
-        <div class="flex items-center justify-between p-3 rounded-lg border bg-white">
-          <span>${flavor}</span>
-          <div class="flex items-center">
-            <button class="combo-minus bg-[#5C4033] text-white w-8 h-8 rounded-l-full" data-flavor="${flavor}" type="button">-</button>
-            <span class="combo-qty bg-[#FCEBD5] w-12 h-8 flex items-center justify-center" data-flavor="${flavor}">0</span>
-            <button class="combo-plus bg-[#5C4033] text-white w-8 h-8 rounded-r-full" data-flavor="${flavor}" type="button">+</button>
-          </div>
-        </div>
-      `).join('')}
-      <button class="add-to-cart mt-4 w-full bg-[#3C6E47] opacity-50 cursor-not-allowed text-white py-3 rounded-full font-semibold transition " disabled id="${comboId}-add">
-        Disponibilidade: ${disponivel}
+<div class="absolute inset-0 bg-black/50" data-overlay="${comboId}"></div>
+
+<div class="relative z-[61] flex items-center justify-center min-h-screen p-4">
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+
+    <!-- HEADER -->
+    <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+      <h2 class="text-2xl font-bold">${comboNome}</h2>
+      <button aria-label="Fechar" 
+              id="close-${comboId}"
+              class="text-gray-500 hover:text-gray-700">
+        fechar✖
       </button>
-    </form>
+    </div>
+
+    <!-- BODY (SCROLL) -->
+    <div class="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
+
+      <!-- IMAGEM -->
+      <img src="${produto.img_url}" 
+           alt="${comboNome}"
+           class="w-full h-56 object-cover rounded-lg" />
+
+      <!-- DESCRIÇÃO -->
+      <p class="text-gray-700 text-sm">${produto.descricao}</p>
+
+      <!-- PREÇO -->
+      <div class="bg-gray-100 p-3 rounded-lg">
+        <p><span class="font-semibold">Preço:</span> R$ ${produto.preco}</p>
+      </div>
+
+      <!-- QTD MAX -->
+      <div class="bg-gray-100 p-3 rounded-lg">
+        <p><span class="font-semibold">Quantidade máxima:</span> ${produto.qtd_max}</p>
+      </div>
+
+      <!-- RECHEIOS / SABORES -->
+      <div>
+        <h3 class="font-semibold text-lg mb-2">Sabores Disponíveis:</h3>
+        <ul class="list-disc list-inside space-y-1">
+          ${produto.recheios.map(r => `
+            <li class="text-gray-700">${r}</li>
+          `).join("")}
+        </ul>
+      </div>
+
+      <!-- DISPONIBILIDADE -->
+      <div class="bg-gray-100 p-3 rounded-lg">
+        <p>
+          <span class="font-semibold">Disponível:</span>
+          ${disponivel ? 
+            "<span class='text-green-600 font-bold'>Sim</span>" : 
+            "<span class='text-red-600 font-bold'>Não</span>"
+          }
+        </p>
+      </div>
+
+    </div>
+
+    <!-- FOOTER FIXO -->
+    <div class="px-6 py-4 border-t bg-white flex gap-3 sticky bottom-0">
+
+      <button 
+        class="editar-combo w-full bg-blue-600 text-white py-2 rounded-full hover:bg-blue-700 transition"
+        data-id="${produto.id}">
+        Editar
+      </button>
+
+      <button 
+        class="alterar-disp w-full bg-yellow-600 text-white py-2 rounded-full hover:bg-yellow-700 transition"
+        data-id="${produto.id}">
+        Alterar Disponibilidade
+      </button>
+    </div>
+
   </div>
 </div>
 `;
+
 
 
     document.body.appendChild(modal); // adiciona o modal no body
@@ -191,6 +241,7 @@ document.addEventListener("click", (e) => {
   const desc = card.querySelector("p").innerText;
   const preco = card.querySelector("span.font-bold").innerText.replace("R$ ","");
   const img = card.querySelector("img").src;
+  const tipo = card.dataset.categoria;
 
   // pega disponibilidade atual
   const dispBtn = card.querySelector(".disponiblidade, .disponivel");
@@ -199,6 +250,7 @@ document.addEventListener("click", (e) => {
   // preenche modal
   document.getElementById("edit-id").value = id;
   document.getElementById("edit-nome").value = nome;
+  document.getElementById("edit-tipo").value = tipo;
   document.getElementById("edit-desc").value = desc;
   document.getElementById("edit-preco").value = preco;
   document.getElementById("edit-img").value = img;
@@ -211,6 +263,7 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
 
   const id = document.getElementById("edit-id").value;
   const nome = document.getElementById("edit-nome").value;
+  const tipo = document.getElementById("edit-tipo").value;
   const desc = document.getElementById("edit-desc").value;
   const preco = document.getElementById("edit-preco").value;
   const img = document.getElementById("edit-img").value;
@@ -222,7 +275,7 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
       descricao: desc,
       img_url: img,
       preco: preco,
-      tipo: "Salgados", // Ou seu tipo real
+      tipo: tipo, 
       disponibilidade: disponibilidade
     });
 
@@ -237,4 +290,65 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
 
 document.getElementById("fechar-edit").addEventListener("click", () => {
   document.getElementById("modal-editar").classList.add("hidden");
+});
+
+
+//Função para abrir o modal e editar o combo
+document.addEventListener("click", async (e) => {
+  e.preventDefault()
+  const btn = e.target.closest(".editar-combo");
+  if (!btn) return;
+
+  const id = btn.dataset.id;
+
+  // buscar combo completo do backend
+  const combo = await window.backend.getCombo(id);
+
+  // preencher modal
+  document.getElementById("editc-id").value = id;
+  document.getElementById("editc-nome").value = combo.nome;
+  document.getElementById("editc-desc").value = combo.descricao;
+  document.getElementById("editc-preco").value = combo.preco;
+  document.getElementById("editc-img").value = combo.img_url;
+  document.getElementById("editc-qtd").value = combo.qtd_max;
+  document.getElementById("editc-mult").value = combo.multiplicador;
+  document.getElementById("editc-recheios").value = combo.recheios.join(", ");
+  document.getElementById("editc-disponibilidade").value = combo.disponivel ? "true" : "false";
+
+  document.getElementById("modal-editar-combo").classList.remove("hidden");
+});
+
+//Fechar o modo de edição 
+document.getElementById("close-modal-editar-combo").addEventListener("click", () => {
+  document.getElementById("modal-editar-combo").classList.add("hidden");
+});
+
+document.addEventListener("click", (e) => {
+  if (e.target.dataset.overlay === "modal-editar-combo") {
+    document.getElementById("modal-editar-combo").classList.add("hidden");
+  }
+});
+
+//Enviar dados do combo
+document.getElementById("salvar-edit-combo").addEventListener("click", async (e) => {
+  e.preventDefault();
+
+  const id = document.getElementById("editc-id").value;
+
+  const dados = {
+    nome: document.getElementById("editc-nome").value,
+    descricao: document.getElementById("editc-desc").value,
+    preco: document.getElementById("editc-preco").value,
+    img_url: document.getElementById("editc-img").value,
+    qtd_max: Number(document.getElementById("editc-qtd").value),
+    multiplicador: Number(document.getElementById("editc-mult").value),
+    recheios: document.getElementById("editc-recheios").value.split(",").map(s => s.trim()),
+    disponibilidade: document.getElementById("editc-disponibilidade").value === "true"
+  };
+
+  // envia ao backend
+  await window.backend.updateCombo(id, dados);
+
+  alert("Combo atualizado!");
+  location.reload();
 });
