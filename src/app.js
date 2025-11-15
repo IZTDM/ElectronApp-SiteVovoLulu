@@ -51,6 +51,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button class="disponiblidade mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition">
         Disponibilidade: ${disponivel}
         </button>
+        <button class="editar-produto mt-2 w-full bg-blue-600 text-white py-2 rounded-full font-semibold hover:bg-blue-700 transition">
+          Editar
+</button>
+
       </div>
       `;
     divProdutos.appendChild(card);
@@ -127,4 +131,110 @@ document.addEventListener("DOMContentLoaded", async () => {
       `;
     divCombos.appendChild(card);
   });
+});
+// ==========================
+// ABRIR MODAL "VER MAIS DETALHES"
+// ==========================
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".open.modal");
+  if (!btn) return;
+
+  const modalId = btn.dataset.target;
+  const modal = document.getElementById(modalId);
+
+  if (modal) modal.classList.remove("hidden");
+});
+
+// Fechar modal ao clicar no fundo ou botão X
+document.addEventListener("click", (e) => {
+  if (e.target.dataset.overlay) {
+    document.getElementById(e.target.dataset.overlay).classList.add("hidden");
+  }
+
+  if (e.target.id.startsWith("close-")) {
+    const id = e.target.id.replace("close-", "");
+    document.getElementById(id).classList.add("hidden");
+  }
+});
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".disponiblidade, .disponivel");
+  if (!btn) return;
+
+  const card = btn.closest(".product-card");
+  const id = card.dataset.id;
+
+  const confirma = confirm("Deseja realmente alterar a disponibilidade?");
+  if (!confirma) return;
+
+  const atual = btn.innerText.includes("true");
+  const novo = !atual;
+
+  try {
+    await window.backend.alterarDisponibilidade(id, novo);
+    btn.innerText = "Disponibilidade: " + novo;
+    alert("Disponibilidade alterada com sucesso!");
+  } catch (err) {
+    alert("Erro ao alterar disponibilidade!");
+    console.error(err);
+  }
+});
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".editar-produto");
+  if (!btn) return;
+
+  const card = btn.closest(".product-card");
+  const id = card.dataset.id;
+
+  // pega infos do card
+  const nome = card.querySelector("h3").innerText;
+  const desc = card.querySelector("p").innerText;
+  const preco = card.querySelector("span.font-bold").innerText.replace("R$ ","");
+  const img = card.querySelector("img").src;
+
+  // pega disponibilidade atual
+  const dispBtn = card.querySelector(".disponiblidade, .disponivel");
+  const disponibilidade = dispBtn.innerText.includes("true") ? "true" : "false";
+
+  // preenche modal
+  document.getElementById("edit-id").value = id;
+  document.getElementById("edit-nome").value = nome;
+  document.getElementById("edit-desc").value = desc;
+  document.getElementById("edit-preco").value = preco;
+  document.getElementById("edit-img").value = img;
+  document.getElementById("edit-disponibilidade").value = disponibilidade;
+
+  document.getElementById("modal-editar").classList.remove("hidden");
+});
+document.getElementById("salvar-edit").addEventListener("click", async (e) => {
+  e.preventDefault();
+
+  const id = document.getElementById("edit-id").value;
+  const nome = document.getElementById("edit-nome").value;
+  const desc = document.getElementById("edit-desc").value;
+  const preco = document.getElementById("edit-preco").value;
+  const img = document.getElementById("edit-img").value;
+  const disponibilidade = document.getElementById("edit-disponibilidade").value === "true";
+
+  try {
+    await window.backend.updateProduto(id,{
+      nome: nome,
+      descricao: desc,
+      img_url: img,
+      preco: preco,
+      tipo: "Salgados", // Ou seu tipo real
+      disponibilidade: disponibilidade
+    });
+
+    alert("Item atualizado!");
+    location.reload();
+  } catch (error) {
+    alert("Erro ao salvar!");
+    console.error(error);
+  }
+});
+
+
+document.getElementById("fechar-edit").addEventListener("click", () => {
+  document.getElementById("modal-editar").classList.add("hidden");
 });

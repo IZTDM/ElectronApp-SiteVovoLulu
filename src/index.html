@@ -13,6 +13,45 @@
 
       <div id="Div-todos-combos" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"></div>
       <div id="Div-todos-bebidas"></div>
+      <div id="modal-editar" class="fixed inset-0 z-[80] hidden">
+        
+        <div class="relative z-[81] flex items-center justify-center min-h-screen">
+          <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+            <h2 class="text-xl font-bold mb-4">Editar item  <button id="fechar-edit" aria-label="Fechar">fechar-modal</button></h2>
+            
+          
+
+      <form id="form-editar" class="space-y-3">
+        <input type="hidden" id="edit-id">
+
+        <label title="Name">Nome</label>
+        <input title="Name" class="w-full border p-2 rounded" id="edit-nome">
+
+        <label title="Desc">Descrição</label>
+        <textarea title="Desc" class="w-full border p-2 rounded" id="edit-desc"></textarea>
+
+        <label title="Preco">Preço</label>
+        <input title="Preco" type="number" class="w-full border p-2 rounded" id="edit-preco">
+
+        <label title="url">Imagem (url)</label>
+        <input title="url" class="w-full border p-2 rounded" id="edit-img">
+
+        
+        <label>Disponibilidade</label>
+<select class="w-full border p-2 rounded" id="edit-disponibilidade">
+  <option value="true">Disponível</option>
+  <option value="false">Indisponível</option>
+</select>
+
+
+        <button class="w-full bg-green-600 text-white py-2 rounded font-bold" id="salvar-edit">
+          Salvar alterações
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
       </section>
     </main>
     <script src="app.js"></script>
