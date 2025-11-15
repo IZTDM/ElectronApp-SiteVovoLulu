@@ -7,7 +7,6 @@ async function api(path, method = "GET", body = null) {
   if (body) opts.body = JSON.stringify(body);
 
   const res = await fetch(`${API_URL}${path}`, opts);
-  console.log(res);
   return res.json();
 }
 
@@ -24,7 +23,7 @@ contextBridge.exposeInMainWorld("backend", {
   updateBebida: (id, data) => api(`/bebidas/${id}`, "PUT", data),
   deleteBebida: (id) => api(`/bebidas/${id}`, "DELETE"),
 
-  
+
   getCombos: () => api("/combos"),
   getCombo: (id) => api(`/combos/${id}`),
   addCombo: (data) => api("/combos", "POST", data),
@@ -32,4 +31,6 @@ contextBridge.exposeInMainWorld("backend", {
   deleteCombo: (id) => api(`/combos/${id}`, "DELETE"),
 
   getDisponiveis: () => api("/disponiveis"),
+  deixarDisponivel: (data) => api("/disponiveis", "POST", data),
+  removerDisponibilidade: (id) => api(`/disponiveis/${id}`, "DELETE")
 });

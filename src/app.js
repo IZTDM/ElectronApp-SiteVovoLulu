@@ -1,8 +1,8 @@
-async function verificarDisponibilidade(id){
+async function verificarDisponibilidade(id) {
   const res = await window.backend.getDisponiveis();
   let ret = false;
   res.prod_disp.forEach(async (params) => {
-    if(params.prod_id === id){
+    if (params.prod_id === id) {
       ret = true;
     }
   });
@@ -17,15 +17,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const produtos = resposta?.produtos || [];
 
   const res_combos = await window.backend.getCombos();
-  console.log("Combos -> ", res_combos);
   const combos = res_combos?.combos || [];
 
   const res_bebidas = await window.backend.getBebidas();
   console.log("Bebidas -> ", res_bebidas);
   const bebidas = res_bebidas || [];
 
-
-  console.log(produtos);
   produtos.forEach(async (produto) => {
     const card = document.createElement("div");
     card.className = "product-card bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition";
@@ -48,7 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button class="quantity-btn plus bg-[#5C4033] text-white w-8 h-8 rounded-r-full">+</button>
         </div>
         </div>
-        <button class="disponiblidade mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition">
+        <button data-id=${produto.id} class="disponibilidade mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition">
         Disponibilidade: ${disponivel}
         </button>
         <button class="editar-produto mt-2 w-full bg-blue-600 text-white py-2 rounded-full font-semibold hover:bg-blue-700 transition">
@@ -124,10 +121,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="bg-gray-100 p-3 rounded-lg">
         <p>
           <span class="font-semibold">Disponível:</span>
-          ${disponivel ? 
-            "<span class='text-green-600 font-bold'>Sim</span>" : 
-            "<span class='text-red-600 font-bold'>Não</span>"
-          }
+          ${disponivel ?
+        `<span data-prod-id=${produto.id} class='disp-status text-green-600 font-bold'>Sim</span>`:
+        `<span data-prod-id=${produto.id} class='disp-status text-red-600 font-bold'>Não</span>`
+      }
         </p>
       </div>
 
@@ -154,8 +151,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 `;
 
 
+    // adiciona o modal no body
+    document.body.appendChild(modal);
 
-    document.body.appendChild(modal); // adiciona o modal no body
+    //Adiciona o evento para alterar a disponibilidade
+    modal.querySelector(".alterar-disp").addEventListener("click", (e) => {
+      const id = e.target.dataset.id;
+      alterarDisponibilidade(id);
+    });
+
 
     // adiciona também o card do combo
     const card = document.createElement("div");
@@ -171,7 +175,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h3 class="font-bold text-xl mb-2">${comboNome}</h3>
           <p class="text-gray-600 mb-4">${produto.descricao}</p>
           <span class="font-bold text-lg">R$ ${produto.preco}</span>
-          <button class="disponivel mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition" data-target="${comboId}">
+          <button data-id="${produto.id}" class="alterar-disp disponivel mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition" data-target="${comboId}">
           Disponibilidade: ${disponivel}
           </button>
           <button class="open modal  mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition" data-target="${comboId}">
@@ -207,22 +211,15 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("click", async (e) => {
-  const btn = e.target.closest(".disponiblidade, .disponivel");
+  const btn = e.target.closest(".disponibilidade, .disponivel");
   if (!btn) return;
 
   const card = btn.closest(".product-card");
-  const id = card.dataset.id;
-
-  const confirma = confirm("Deseja realmente alterar a disponibilidade?");
-  if (!confirma) return;
-
-  const atual = btn.innerText.includes("true");
-  const novo = !atual;
+  const id = card.dataset.id || e.target.dataset.id;
 
   try {
-    await window.backend.alterarDisponibilidade(id, novo);
-    btn.innerText = "Disponibilidade: " + novo;
-    alert("Disponibilidade alterada com sucesso!");
+    await alterarDisponibilidade(id);
+    // não atualizar aqui — a função já faz
   } catch (err) {
     alert("Erro ao alterar disponibilidade!");
     console.error(err);
@@ -239,12 +236,12 @@ document.addEventListener("click", (e) => {
   // pega infos do card
   const nome = card.querySelector("h3").innerText;
   const desc = card.querySelector("p").innerText;
-  const preco = card.querySelector("span.font-bold").innerText.replace("R$ ","");
+  const preco = card.querySelector("span.font-bold").innerText.replace("R$ ", "");
   const img = card.querySelector("img").src;
   const tipo = card.dataset.categoria;
 
   // pega disponibilidade atual
-  const dispBtn = card.querySelector(".disponiblidade, .disponivel");
+  const dispBtn = card.querySelector(".disponibilidade, .disponivel");
   const disponibilidade = dispBtn.innerText.includes("true") ? "true" : "false";
 
   // preenche modal
@@ -270,12 +267,12 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
   const disponibilidade = document.getElementById("edit-disponibilidade").value === "true";
 
   try {
-    await window.backend.updateProduto(id,{
+    await window.backend.updateProduto(id, {
       nome: nome,
       descricao: desc,
       img_url: img,
       preco: preco,
-      tipo: tipo, 
+      tipo: tipo,
       disponibilidade: disponibilidade
     });
 
@@ -352,3 +349,54 @@ document.getElementById("salvar-edit-combo").addEventListener("click", async (e)
   alert("Combo atualizado!");
   location.reload();
 });
+
+//Alterar disponibilidades
+async function alterarDisponibilidade(prodId) {
+  const confirmar = confirm("Deseja realmente alterar a disponibilidade deste item?");
+  if (!confirmar) return;
+
+  try {
+    const estavaDisponivel = await verificarDisponibilidade(prodId);
+
+    let resposta;
+
+    if (estavaDisponivel) {
+      resposta = await window.backend.removerDisponibilidade(prodId);
+    } else {
+      const card = document.querySelector(`[data-id="${prodId}"]`);
+      const tipo = card?.dataset?.categoria ?? "";
+      resposta = await window.backend.deixarDisponivel({ prod_id: prodId, tipo });
+    }
+
+    if (!resposta || !resposta.sucesso) {
+      alert("Erro ao alterar disponibilidade");
+      return;
+    }
+
+    const novoValor = resposta.novoValor;
+    // atualizar botão do card
+    const cardBtn =
+  document.querySelector(`button.disponibilidade[data-id="${prodId}"]`) ||
+  document.querySelector(`button.disponivel[data-id="${prodId}"]`);
+
+  if (cardBtn) cardBtn.innerText = "Disponibilidade: " + novoValor;
+  
+  // atualizar botão do modal
+  const modalBtn = document.querySelector(`button.alterar-disp[data-id="${prodId}"]`);
+  if (modalBtn) modalBtn.innerText = "Disponibilidade: " + novoValor;
+  
+  // atualizar texto via span no modal, se existir
+  const modalStatus = document.querySelector(`.disp-status[data-prod-id="${prodId}"] `);
+    if (modalStatus) {
+      modalStatus.innerHTML = novoValor
+        ? "<span class='text-green-600 font-bold'>Sim</span>"
+        : "<span class='text-red-600 font-bold'>Não</span>";
+    }
+
+    alert("Disponibilidade alterada!");
+
+  } catch (err) {
+    console.error(err);
+    alert("Erro ao comunicar com backend");
+  }
+}

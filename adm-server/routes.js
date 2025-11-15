@@ -156,9 +156,27 @@ function routes(db) {
     router.post("/disponiveis", async (req, res) => {
         try {
             const { prod_id, tipo } = req.body;
+            const { prod_disp } = await getDisp();
+            const jaExiste = prod_disp.find((p) => p.prod_id === prod_id);
+            if (jaExiste) {
+                return res.json({ sucesso: true, novoValor: true });
+            }
             await disponiveisCollection.add({ prod_id, tipo });
+            res.json({ sucesso: true, novoValor: true });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    });
 
-            res.json({ message: "Produto adicionado em disponiveis" });
+    router.delete("/disponiveis/:id", async (req, res) => {
+        try {
+            const { prod_disp } = await getDisp();
+            const jaExiste = prod_disp.find((p) => p.prod_id === req.params.id);
+            if (jaExiste) {
+                await disponiveisCollection.doc(jaExiste.id).delete();
+                return res.json({ sucesso: true, novoValor: false });
+            }
+            res.json({ sucesso: true, novoValor: false });
         } catch (error) {
             res.status(500).json({ error: error.message });
         }
