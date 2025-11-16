@@ -9,13 +9,16 @@
   <body>
     <main>
       <header>
-        <div class="w-full flex justify-end p-4">
+        <div class="w-full flex justify-between p-4">
           <button
             type="button"
             id="btnOpenCreateModal"
             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
           >
             + Novo Produto
+          </button>
+          <button type="button" id="btnOpenCreateCombo" class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded">
+            + Novo Combo
           </button>
         </div>
       </header>
@@ -282,6 +285,74 @@
     </div>
   </div>
 </div>
+
+<!--***********************-->
+<!-- Modal Adicionar Combo -->
+ <!--**********************-->
+
+<div id="modalCreateCombo" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-6">
+  <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg overflow-y-auto max-h-[90vh]">
+    <h2 class="text-2xl font-bold mb-4">Criar Novo Combo</h2>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Nome</span>
+      <input id="comboNome" class="w-full border rounded p-2" type="text">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">URL da imagem</span>
+      <input id="comboImg" class="w-full border rounded p-2" type="text">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Quantidade máxima</span>
+      <input id="comboQtdMax" class="w-full border rounded p-2" type="number">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Preço</span>
+      <input id="comboPreco" class="w-full border rounded p-2" type="number" step="0.01">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Multiplicador (ex: 5, 10, 20...)</span>
+      <input id="comboMultiplicador" class="w-full border rounded p-2" type="number">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Descrição</span>
+      <textarea id="comboDescricao" class="w-full border rounded p-2"></textarea>
+    </label>
+
+    <div class="mb-4">
+      <span class="font-semibold">Sabores / Recheios</span>
+      <div id="comboRecheios" class="space-y-2 mt-2"></div>
+
+      <button id="addRecheio" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded">
+        + Adicionar Recheio
+      </button>
+    </div>
+
+    <label class="block mb-4">
+      <span class="font-semibold">Disponibilidade</span>
+      <select id="comboDisp" class="w-full border rounded p-2">
+        <option value="true">Disponível</option>
+        <option value="false">Indisponível</option>
+      </select>
+    </label>
+
+    <div class="flex justify-end gap-3">
+      <button id="btnCancelCombo" class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400">
+        Cancelar
+      </button>
+
+      <button id="btnSaveCombo" class="px-4 py-2 rounded bg-green-600 text-white hover:bg-green-700">
+        Criar Combo
+      </button>
+    </div>
+  </div>
+</div>
+
       </section>
     </main>
     <script src="addProdCombosBebidas.js"></script>
