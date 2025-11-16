@@ -364,7 +364,7 @@ async function alterarDisponibilidade(prodId) {
       resposta = await window.backend.removerDisponibilidade(prodId);
     } else {
       const card = document.querySelector(`[data-id="${prodId}"]`);
-      const tipo = card?.dataset?.categoria ?? "";
+      const tipo = card?.dataset?.categoria ?? "combos";
       resposta = await window.backend.deixarDisponivel({ prod_id: prodId, tipo });
     }
 
