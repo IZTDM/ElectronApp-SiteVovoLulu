@@ -54,7 +54,9 @@ btnSaveCreate.onclick = async () => {
     alert("Erro ao criar produto!");
   }
 };
-
+//***********************
+//Combos
+//***********************
 const modalCreateCombo = document.getElementById("modalCreateCombo");
 const btnOpenCreateCombo = document.getElementById("btnOpenCreateCombo");
 const btnCancelCombo = document.getElementById("btnCancelCombo");
@@ -134,3 +136,119 @@ btnSaveCombo.onclick = async () => {
     alert("Erro ao criar combo.");
   }
 };
+
+//**************
+//Bebidas
+//**************
+
+const listaBebidas = document.getElementById("listaBebidas");
+
+const modalAdd = document.getElementById("modalAddBebida");
+const modalEdit = document.getElementById("modalEditBebida");
+
+const btnOpenAdd = document.getElementById("btnOpenAddBebida");
+const btnCancelAdd = document.getElementById("cancelAddBebida");
+const btnSaveAdd = document.getElementById("saveAddBebida");
+
+const btnCancelEdit = document.getElementById("cancelEditBebida");
+const btnSaveEdit = document.getElementById("saveEditBebida");
+
+async function carregarBebidas() {
+  const bebidas = await window.backend.getBebidas();
+
+  listaBebidas.innerHTML = "";
+
+  bebidas.forEach(bebida => {
+    const card = document.createElement("div");
+    card.className = "p-4 bg-white shadow rounded-lg border";
+    card.innerHTML = `
+      <h3 class="text-xl font-bold mb-1">${bebida.nome}</h3>
+      <p class="text-gray-500">R$ ${bebida.preco}</p>
+
+      <div class="flex gap-2 mt-4">
+        <button class="editar px-3 py-1 bg-yellow-600 text-white rounded hover:bg-yellow-700"
+                data-id="${bebida.id}">
+          Editar
+        </button>
+
+        <button class="remover px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                data-id="${bebida.id}">
+          Remover
+        </button>
+      </div>
+    `;
+    listaBebidas.appendChild(card);
+  });
+}
+
+carregarBebidas();
+
+// abrir modal de adicionar
+btnOpenAdd.onclick = () => modalAdd.classList.remove("hidden");
+
+// fechar modal
+btnCancelAdd.onclick = () => modalAdd.classList.add("hidden");
+
+// salvar bebida
+btnSaveAdd.onclick = async () => {
+  const nome = document.getElementById("addBebidaNome").value.trim();
+  const preco = document.getElementById("addBebidaPreco").value;
+
+  if (!nome || !preco) return alert("Preencha tudo!");
+
+  await window.backend.addBebida({ nome:nome, preco: preco });
+
+  modalAdd.classList.add("hidden");
+  carregarBebidas();
+};
+
+//Bebidas
+document.addEventListener("click", async (e) => {
+
+  // -------- EDITAR --------
+  const btnEdit = e.target.closest(".editar");
+  if (btnEdit) {
+
+    const id = btnEdit.dataset.id;
+    const bebida = await window.backend.getBebida(id);
+
+    document.getElementById("editBebidaId").value = bebida.id;
+    document.getElementById("editBebidaNome").value = bebida.nome;
+    document.getElementById("editBebidaPreco").value = bebida.preco;
+
+    modalEdit.classList.remove("hidden");
+
+    // cancelar edição
+    btnCancelEdit.onclick = () => modalEdit.classList.add("hidden");
+
+    // salvar edição
+    btnSaveEdit.onclick = async () => {
+      const id = document.getElementById("editBebidaId").value;
+      const nome = document.getElementById("editBebidaNome").value.trim();
+      const preco = document.getElementById("editBebidaPreco").value;
+
+      if (!nome || !preco) return alert("Preencha tudo!");
+
+      await window.backend.updateBebida(id, { nome, preco });
+
+      modalEdit.classList.add("hidden");
+      carregarBebidas();
+    };
+
+    return; // <-- encerra apenas quando foi editar
+  }
+
+
+  // -------- REMOVER --------
+  const btnRemove = e.target.closest(".remover");
+  if (btnRemove) {
+    if (!confirm("Deseja remover esta bebida?")) return;
+
+    const id = btnRemove.dataset.id;
+    await window.backend.deleteBebida(id);
+
+    carregarBebidas();
+    return;
+  }
+
+});

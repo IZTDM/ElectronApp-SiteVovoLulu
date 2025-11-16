@@ -51,6 +51,25 @@ function routes(db) {
             res.status(500).json({ error: error.message });
         }
     });
+    router.put("/bebidas/:id", async (req, res) =>{
+        try{
+            const {nome, preco} = req.body;
+            await bebidasCollection.doc(req.params.id).update({nome:nome, preco:preco});
+            res.json({status: "sucess"});
+
+        }catch(error){
+            res.status(500).json({error: error.message});
+        }
+    });
+    
+    router.delete("/bebidas/:id", async (req, res) => {
+        try{
+            await bebidasCollection.doc(req.params.id).delete();
+            res.json({status: "sucess"});
+        }catch(error){
+            res.status(500).json({error: error.message});
+        }
+    });
 
     router.post("/produto", async (req, res) => {
         try {

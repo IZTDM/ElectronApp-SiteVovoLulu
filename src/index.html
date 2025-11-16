@@ -17,6 +17,12 @@
           >
             + Novo Produto
           </button>
+          
+  <button type="button" id="btnOpenAddBebida" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+    + Nova Bebida
+  </button>
+
+
           <button type="button" id="btnOpenCreateCombo" class="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded">
             + Novo Combo
           </button>
@@ -26,6 +32,7 @@
         <h2 class="title-font text-2xl font-bold mb-6">
           Os salgados mais pedidos da vovó Lulu
         </h2>
+        <div id="listaBebidas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4"></div>
         <div
           id="Div-todos-produtos"
           class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"
@@ -35,7 +42,6 @@
           id="Div-todos-combos"
           class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 grid-cols-1 sm:grid-cols-2"
         ></div>
-        <div id="Div-todos-bebidas"></div>
 
         <!-- Modal para editar os Produtos -->
         <div id="modal-editar" class="fixed inset-0 z-[80] hidden">
@@ -288,7 +294,7 @@
 
 <!--***********************-->
 <!-- Modal Adicionar Combo -->
- <!--**********************-->
+<!--***********************-->
 
 <div id="modalCreateCombo" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-6">
   <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg overflow-y-auto max-h-[90vh]">
@@ -352,6 +358,56 @@
     </div>
   </div>
 </div>
+<!--***********************-->
+<!-- Modal Adicionar Bebida-->
+<!--***********************-->
+<div id="modalAddBebida" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-6">
+  <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+
+    <h2 class="text-2xl font-bold mb-4">Adicionar Bebida</h2>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Nome</span>
+      <input id="addBebidaNome" class="w-full border rounded p-2" type="text">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Preço</span>
+      <input id="addBebidaPreco" class="w-full border rounded p-2" type="number" step="0.01">
+    </label>
+
+    <div class="flex justify-end gap-3 mt-5">
+      <button id="cancelAddBebida" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+      <button id="saveAddBebida" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Salvar</button>
+    </div>
+  </div>
+</div>
+<!--***********************-->
+<!-- Modal Atualizar Bebida-->
+<!--***********************-->
+<div id="modalEditBebida" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-6">
+  <div class="modal-content bg-white rounded-xl p-6 w-full max-w-md shadow-xl"  onclick="event.stopPropagation()">
+
+    <h2 class="text-2xl font-bold mb-4">Editar Bebida</h2>
+
+    <input id="editBebidaId" type="hidden">
+
+    <label class="block mb-3">
+      <span class="font-semibold">Nome</span>
+      <input id="editBebidaNome" class="w-full border rounded p-2" type="text">
+    </label>
+
+    <label class="block mb-3">
+      <span class="font-semibold">Preço</span>
+      <input id="editBebidaPreco" class="w-full border rounded p-2" type="number" step="0.01">
+    </label>
+
+    <div class="flex justify-end gap-3 mt-5">
+      <button id="cancelEditBebida" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+      <button id="saveEditBebida" class="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700">Salvar</button>
+    </div>
+  </div>
+</div>
 
       </section>
     </main>
@@ -359,3 +415,5 @@
     <script src="app.js"></script>
   </body>
 </html>
+
+

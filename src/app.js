@@ -11,7 +11,7 @@ async function verificarDisponibilidade(id) {
 document.addEventListener("DOMContentLoaded", async () => {
   const divProdutos = document.getElementById("Div-todos-produtos");
   const divCombos = document.getElementById("Div-todos-combos");
-  const divBebidas = document.getElementById("Div-todos-bebidas");
+
 
   const resposta = await window.backend.getProdutos();
   const produtos = resposta?.produtos || [];
@@ -51,6 +51,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button class="editar-produto mt-2 w-full bg-blue-600 text-white py-2 rounded-full font-semibold hover:bg-blue-700 transition">
           Editar
 </button>
+<button class="remover-produto mt-2 w-full bg-red-600 text-white py-2 rounded-full hover:bg-red-700 transition" data-id="${produto.id}">
+  Remover
+</button>
+
 
       </div>
       `;
@@ -144,6 +148,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         data-id="${produto.id}">
         Alterar Disponibilidade
       </button>
+      <button class="remover-combo mt-2 w-full bg-red-600 text-white py-2 rounded-full hover:bg-red-700 transition" data-id="${produto.id}">
+  Remover
+</button>
+
     </div>
 
   </div>
@@ -181,6 +189,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           <button class="open modal  mt-4 w-full bg-[#3C6E47] text-white py-2 rounded-full font-semibold hover:bg-[#2d5536] transition" data-target="${comboId}">
           Ver mais detalhes
           </button>
+          <button class="remover-combo mt-2 w-full bg-red-600 text-white py-2 rounded-full hover:bg-red-700 transition" data-id="${produto.id}">
+  Remover
+</button>
         </div>
       `;
     divCombos.appendChild(card);
@@ -189,18 +200,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 // ==========================
 // ABRIR MODAL "VER MAIS DETALHES"
 // ==========================
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".open.modal");
-  if (!btn) return;
+document.addEventListener("click", async (e) => {
+  const btn_openModal = e.target.closest(".open.modal");
+  if (btn_openModal) {
 
-  const modalId = btn.dataset.target;
+  const modalId = btn_openModal.dataset.target;
   const modal = document.getElementById(modalId);
 
   if (modal) modal.classList.remove("hidden");
-});
-
+  }
 // Fechar modal ao clicar no fundo ou botão X
-document.addEventListener("click", (e) => {
   if (e.target.dataset.overlay) {
     document.getElementById(e.target.dataset.overlay).classList.add("hidden");
   }
@@ -209,10 +218,9 @@ document.addEventListener("click", (e) => {
     const id = e.target.id.replace("close-", "");
     document.getElementById(id).classList.add("hidden");
   }
-});
-document.addEventListener("click", async (e) => {
+
   const btn = e.target.closest(".disponibilidade, .disponivel");
-  if (!btn) return;
+  if (btn) {
 
   const card = btn.closest(".product-card");
   const id = card.dataset.id || e.target.dataset.id;
@@ -224,13 +232,11 @@ document.addEventListener("click", async (e) => {
     alert("Erro ao alterar disponibilidade!");
     console.error(err);
   }
-});
+}
+  const editC_btn = e.target.closest(".editar-produto");
+  if (editC_btn) {
 
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".editar-produto");
-  if (!btn) return;
-
-  const card = btn.closest(".product-card");
+  const card = editC_btn.closest(".product-card");
   const id = card.dataset.id;
 
   // pega infos do card
@@ -254,9 +260,9 @@ document.addEventListener("click", (e) => {
   document.getElementById("edit-disponibilidade").value = disponibilidade;
 
   document.getElementById("modal-editar").classList.remove("hidden");
-});
+  }
+
 document.getElementById("salvar-edit").addEventListener("click", async (e) => {
-  e.preventDefault();
 
   const id = document.getElementById("edit-id").value;
   const nome = document.getElementById("edit-nome").value;
@@ -283,12 +289,57 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
     console.error(error);
   }
 });
+  const btn_close = e.target.closest(".remover-combo");
+  if (btn_close){
 
+  const combo_id = btn_close.dataset.id;
+
+  if (!confirm("Tem certeza que deseja remover este Combo?")) return;
+
+  try {
+    const resposta = await window.backend.deleteCombo(combo_id);
+
+    if(!resposta || resposta.message !== "Combo deletado!"){
+      alert("Erro ao remover Combo");
+      return;
+    }
+
+    alert("Combo removido!");
+    location.reload();
+  } catch (err) {
+    console.error(err);
+    alert("Erro ao comunicar com o backend");
+  }
+  }
+
+  const btn_produto = e.target.closest(".remover-produto");
+  if (btn_produto){
+
+  const produto_id = btn_produto.dataset.id;
+
+  if (!confirm("Tem certeza que deseja remover este produto?")) return;
+
+  try {
+    const resposta = await window.backend.deleteProduto(produto_id);
+
+    if (!resposta || resposta.message !== "Produto deletado!") {
+      alert("Erro ao remover produto");
+      return;
+    }
+
+    alert("Produto removido!");
+    location.reload();
+  } catch (err) {
+    console.error(err);
+    alert("Erro ao comunicar com o backend");
+  }
+}
+
+});
 
 document.getElementById("fechar-edit").addEventListener("click", () => {
   document.getElementById("modal-editar").classList.add("hidden");
 });
-
 
 //Função para abrir o modal e editar o combo
 document.addEventListener("click", async (e) => {
