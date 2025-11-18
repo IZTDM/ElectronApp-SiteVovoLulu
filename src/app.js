@@ -1,3 +1,4 @@
+let selectedImage;
 async function verificarDisponibilidade(id) {
   const res = await window.backend.getDisponiveis();
   let ret = false;
@@ -334,7 +335,41 @@ document.getElementById("salvar-edit").addEventListener("click", async (e) => {
     alert("Erro ao comunicar com o backend");
   }
 }
+ const choose_img = e.target.closest(".chooseImg");
 
+
+ if(choose_img){
+    const file = await window.backend.selectImage();
+    if(!file) return;
+    
+    selectedImage = file;
+    choose_img.innerText = file.fileName;
+  }
+  
+  const upload_img = e.target.closest(".uploadImg");
+  
+  if (upload_img) {
+  console.log(selectedImage);
+    if (!selectedImage) {
+        alert("Selecione uma imagem antes!");
+        return;
+    }
+
+    try {
+        const response = await window.backend.uploadImg({
+            fileName: selectedImage.fileName,
+            base64: selectedImage.base64
+        });
+
+        const result = await response;
+        console.log("URL final:", result);
+        document.querySelector(`#${upload_img.value}`).value = result.url;
+
+    } catch(error){
+      console.log("erro:", error.message);
+  return "https://firebasestorage.googleapis.com/v0/b/sitevovolulu.firebasestorage.app/o/imagensProdutos%2FCombo.png?alt=media&token=70744690-f579-4da4-af6b-db6d5a47f442";
+}
+ }
 });
 
 document.getElementById("fechar-edit").addEventListener("click", () => {
@@ -451,3 +486,4 @@ async function alterarDisponibilidade(prodId) {
     alert("Erro ao comunicar com backend");
   }
 }
+

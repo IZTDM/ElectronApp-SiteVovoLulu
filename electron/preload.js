@@ -1,4 +1,4 @@
-const { contextBridge } = require("electron");
+const { contextBridge, ipcRenderer } = require("electron");
 
 const API_URL = "http://localhost:3000/api";
 
@@ -32,5 +32,8 @@ contextBridge.exposeInMainWorld("backend", {
 
   getDisponiveis: () => api("/disponiveis"),
   deixarDisponivel: (data) => api("/disponiveis", "POST", data),
-  removerDisponibilidade: (id) => api(`/disponiveis/${id}`, "DELETE")
+  removerDisponibilidade: (id) => api(`/disponiveis/${id}`, "DELETE"),
+
+  selectImage: () => ipcRenderer.invoke("select-image"),
+  uploadImg: (data) => api("/upload", "POST", data)
 });

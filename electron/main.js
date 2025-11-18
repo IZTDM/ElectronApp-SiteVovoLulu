@@ -1,6 +1,7 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
+const fs = require("fs");
 
 let win;
 let serverProcess = null;
@@ -59,6 +60,19 @@ function createWindow() {
 app.whenReady().then(() => {
   startServer();
   createWindow();
+});
+ipcMain.handle("select-image", async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ["openFile"],
+    filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg"] }]
+  });
+
+  if (result.canceled) return null;
+  const filePath = result.filePaths[0];
+  const buffer = fs.readFileSync(filePath);
+  const base64 = buffer.toString("base64");
+
+  return { base64: base64, fileName: path.basename(filePath) };
 });
 
 app.on("before-quit", () => {

@@ -50,13 +50,14 @@
             class="relative z-[81] flex items-center justify-center min-h-screen"
           >
             <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
-              <h2 class="text-xl font-bold mb-4">
+              <div class="lin-sup flex justify-between">
+              <p class="text-xl font-bold mb-4">
                 Editar item
-                <button id="fechar-edit" aria-label="Fechar">
-                  fechar-modal
-                </button>
-              </h2>
-
+              </p>
+              <button id="fechar-edit" aria-label="Fechar">
+                fechar✖
+              </button>
+            </div>
               <form id="form-editar" class="space-y-3">
                 <input type="hidden" id="edit-id" />
 
@@ -89,11 +90,12 @@
                   class="w-full border p-2 rounded"
                   id="edit-preco"
                 />
-
+                <button type="button" title="img_choose" class="chooseImg">Escolha uma Imagem</button>
+                <button type="button" title="img_upload" value="edit-img" class="uploadImg">Upload da Imagem</button>
                 <label title="url">Imagem (url)</label>
                 <input
                   title="url"
-                  class="w-full border p-2 rounded"
+                  class="img_url_input w-full border p-2 rounded"
                   id="edit-img"
                 />
 
@@ -174,10 +176,12 @@
                 </div>
 
                 <div>
+                  <button type="button" title="img_choose"  class="chooseImg">Escolha uma Imagem</button>
+                  <button type="button" title="img_upload" value="editc-img" class="uploadImg">Upload da Imagem</button>
                   <label>Imagem (URL)</label>
                   <input
                     id="editc-img"
-                    class="w-full border p-2 rounded"
+                    class="img_url_input w-full border p-2 rounded"
                     title="img-url"
                   />
                 </div>
@@ -277,9 +281,11 @@
       <span class="font-semibold">Descrição</span>
       <textarea id="prodDesc" class="w-full border rounded p-2"></textarea>
     </label>
+    <button type="button" title="img_choose bg-blue-600" class="chooseImg">Escolha uma Imagem</button>
+    <button type="button" title="img_upload bg-green-600" value="urlImgAddProd" class="uploadImg">Upload da Imagem</button>
     <label class="block mb-4">
       <span class="font-semibold">Imagem(url)</span>
-      <input id="urlImgAddProd" type="text" class="w-full border rounded p-2"></input>
+      <input id="urlImgAddProd" type="text" class="img_url_input w-full border rounded p-2"></input>
     </label>
 
     <div class="flex justify-end gap-3">
@@ -307,9 +313,11 @@
       <input id="comboNome" class="w-full border rounded p-2" type="text">
     </label>
 
+    <button type="button" title="img_choose" class="chooseImg">Escolha uma Imagem</button>
+    <button type="button" title="img_upload" value="comboImg" class="uploadImg">Upload da Imagem</button>
     <label class="block mb-3">
       <span class="font-semibold">URL da imagem</span>
-      <input id="comboImg" class="w-full border rounded p-2" type="text">
+      <input id="comboImg" class="img_url_input w-full border rounded p-2" type="text">
     </label>
 
     <label class="block mb-3">

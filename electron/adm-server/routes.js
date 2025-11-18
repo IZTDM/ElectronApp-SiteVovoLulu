@@ -1,6 +1,6 @@
 const { Router } = require("express");
 
-function routes(db) {
+function routes(db, storage) {
     const router = Router();
     const produtosCollection = db.collection("produtos");
     const bebidasCollection = db.collection("bebidas");
@@ -51,23 +51,23 @@ function routes(db) {
             res.status(500).json({ error: error.message });
         }
     });
-    router.put("/bebidas/:id", async (req, res) =>{
-        try{
-            const {nome, preco} = req.body;
-            await bebidasCollection.doc(req.params.id).update({nome:nome, preco:preco});
-            res.json({status: "sucess"});
+    router.put("/bebidas/:id", async (req, res) => {
+        try {
+            const { nome, preco } = req.body;
+            await bebidasCollection.doc(req.params.id).update({ nome: nome, preco: preco });
+            res.json({ status: "sucess" });
 
-        }catch(error){
-            res.status(500).json({error: error.message});
+        } catch (error) {
+            res.status(500).json({ error: error.message });
         }
     });
-    
+
     router.delete("/bebidas/:id", async (req, res) => {
-        try{
+        try {
             await bebidasCollection.doc(req.params.id).delete();
-            res.json({status: "sucess"});
-        }catch(error){
-            res.status(500).json({error: error.message});
+            res.json({ status: "sucess" });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
         }
     });
 
@@ -147,6 +147,7 @@ function routes(db) {
             res.status(500).json({ error: error.message });
         }
     });
+
 
     router.delete("/produto/:id", async (req, res) => {
         try {
@@ -293,6 +294,37 @@ function routes(db) {
         }
     });
 
+    router.post("/upload", async (req, res) => {
+    try {
+    const { v4: uuidv4 } = await import("uuid");
+      const { fileName, base64 } = req.body;
+
+      const buffer = Buffer.from(base64, "base64");
+      const file = storage.file("uploads/" + fileName);
+
+      // Gerar token de download
+      const token = uuidv4();
+
+      await file.save(buffer, {
+        metadata: {
+          metadata: {
+            firebaseStorageDownloadTokens: token
+          },
+          contentType: "image/jpeg",
+          cacheControl: "public,max-age=31536000"
+        }
+      });
+
+      // URL com token incluso
+      const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${storage.name}/o/${encodeURIComponent("uploads/" + fileName)}?alt=media&token=${token}`;
+
+      res.json({ url: publicUrl });
+
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ error: error.message });
+    }
+  });
     return router;
 }
 
